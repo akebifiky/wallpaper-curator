@@ -1,2 +1,6 @@
 node_modules/
 dist/
+
+# Claude の個人設定・作業ツリー
+.claude/settings.local.json
+.claude/worktree/
