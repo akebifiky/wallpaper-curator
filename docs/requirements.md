@@ -75,9 +75,7 @@ Access Key はアカウントに紐付く秘密情報として扱う。以下の
 source:
   unsplash:
     api_key: YOUR_ACCESS_KEY   # 環境変数 UNSPLASH_ACCESS_KEY が優先される
-  keywords:
-    - landscape
-    - abstract
+  query: "landscape abstract"
   resolution:
     width: 2560
     height: 1440
@@ -96,10 +94,10 @@ output:
 | キー | 必須 | 説明 |
 |---|---|---|
 | `unsplash.api_key` | － | Unsplash Access Key。環境変数 `UNSPLASH_ACCESS_KEY` が優先される。 |
-| `keywords` | ○ | 検索キーワード（複数指定可） |
+| `query` | ○ | 検索クエリ。Unsplash API の `query` パラメータにそのまま渡される単一の文字列。複数の語を含める場合はスペース区切りで記述する。 |
 | `resolution.width` | ○ | 取得する画像の横解像度（px） |
 | `resolution.height` | ○ | 取得する画像の縦解像度（px） |
-| `count` | ○ | 1回の実行で取得する枚数 |
+| `count` | ○ | 1回の実行で取得する枚数。最大 30。 |
 
 ### `output` — 保存・管理
 
@@ -109,6 +107,41 @@ output:
 | `max_count` | － | `directory` 内の最大保存枚数。省略時は無制限。 |
 | `archive.directory` | － | 超過画像の退避先ディレクトリ。省略時は超過分を削除。 |
 | `archive.max_count` | － | アーカイブディレクトリの最大保存枚数。省略時は無制限。 |
+
+## fetch コマンドの挙動
+
+### ファイル命名規則
+
+ダウンロードした画像のファイル名は以下の形式とする。
+
+```
+<photo_id>.<datetime>.<extension>
+```
+
+- `<photo_id>` — Unsplash の photo ID
+- `<datetime>` — ダウンロード日時（`yyyyMMddHHmmss` 形式）
+- `<extension>` — 画像の拡張子（例: `jpg`）
+
+**例:** `aBCdEF.20260526123456.jpg`
+
+### 重複ダウンロードの防止
+
+取得した photo ID と同じ ID を持つファイルが `output.directory` または `archive.directory` に既に存在する場合、そのファイルはスキップする。
+取得予定だった枚数に満たなくなっても、補充は行わない。
+
+### `--dry-run` の挙動
+
+API へのリクエストは行わず、以下の情報を標準出力に表示して終了する。
+
+- 設定ファイルの読み込みパス
+- 設定内容（クエリ・解像度・取得枚数・保存先ディレクトリ等）
+- ダウンロード予定の画像数（重複チェックは行わないため設定値の `count` そのまま）
+- 保存先ディレクトリの現在の画像数と上限
+
+### `count` の上限
+
+Unsplash API の `/photos/random` エンドポイントは 1 リクエストで最大 30 件まで取得できる。
+設定値が 30 を超える場合はエラーを表示して処理を中断する。
 
 ## 画像管理の挙動
 

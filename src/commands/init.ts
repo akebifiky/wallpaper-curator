@@ -17,7 +17,7 @@ function buildConfig(): object {
       unsplash: {
         api_key: process.env.UNSPLASH_ACCESS_KEY ?? 'YOUR_ACCESS_KEY',
       },
-      keywords: ['landscape', 'abstract'],
+      query: 'landscape abstract',
       resolution: {
         width: 2560,
         height: 1440,
